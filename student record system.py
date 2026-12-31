@@ -13,6 +13,17 @@ def save_data(data):
     with open(FILE_NAME, "w") as f:
         json.dump(data, f, indent=4)
 
+def next_id(data):
+    # Highest ID plus one, so an ID is never repeated after a delete
+    return max((s["id"] for s in data), default=0) + 1
+
+def read_number(prompt):
+    value = input(prompt)
+    if not value.isdigit():
+        print("Please enter a number")
+        return None
+    return int(value)
+
 def add_student():
     data = load_data()
     name = input("Enter name: ")
@@ -24,7 +35,7 @@ def add_student():
         return
 
     student = {
-        "id": len(data) + 1,
+        "id": next_id(data),
         "name": name,
         "age": int(age),
         "course": course
@@ -42,11 +53,17 @@ def view_students():
 
 def update_student():
     data = load_data()
-    sid = int(input("Enter ID to update: "))
+    sid = read_number("Enter ID to update: ")
+    if sid is None:
+        return
     for s in data:
         if s["id"] == sid:
-            s["name"] = input("New name: ")
-            s["age"] = int(input("New age: "))
+            name = input("New name: ")
+            age = read_number("New age: ")
+            if age is None:
+                return
+            s["name"] = name
+            s["age"] = age
             s["course"] = input("New course: ")
             save_data(data)
             print("Student updated")
@@ -55,9 +72,14 @@ def update_student():
 
 def delete_student():
     data = load_data()
-    sid = int(input("Enter ID to delete: "))
-    data = [s for s in data if s["id"] != sid]
-    save_data(data)
+    sid = read_number("Enter ID to delete: ")
+    if sid is None:
+        return
+    remaining = [s for s in data if s["id"] != sid]
+    if len(remaining) == len(data):
+        print("Student not found")
+        return
+    save_data(remaining)
     print("Student deleted")
 
 while True:
